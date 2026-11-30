@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Smart Sandero</title>
+<title>Smart Sandero v28</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Sandero">
@@ -42,6 +42,12 @@
         padding-left: 20px; padding-right: 20px; z-index: 100; font-size: 13px; font-weight: 600;
         text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none;
     }
+    
+    /* برچسب نسخه برای تشخیص */
+    .version-badge {
+        background: var(--blue); color: white; padding: 2px 8px; border-radius: 6px; font-size: 10px; margin-left: 10px;
+    }
+
     .status-icons { display: flex; gap: 12px; align-items: center; font-size: 12px; }
     .gps-txt { color: var(--orange); font-weight: bold; transition: color 0.3s; }
     .gps-txt.active { color: var(--green); }
@@ -202,7 +208,10 @@
 
     <!-- Top Status Bar -->
     <div id="top-bar">
-        <div id="clock">11:27</div>
+        <div style="display:flex; align-items:center;">
+            <div id="clock">11:27</div>
+            <div class="version-badge">v28</div>
+        </div>
         <div class="status-icons">
             <span style="color:#888; font-size:16px;">📶</span>
             <span class="gps-txt" id="gps-status">GPS waiting</span>
