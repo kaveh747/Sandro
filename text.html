@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Smart Sandero v28</title>
+<title>V28 TEST - Smart Sandero</title>
+<!-- V28 IS HERE -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Sandero">
@@ -33,6 +34,14 @@
         overflow: hidden;
     }
 
+    /* نوار قرمز بزرگ برای تست */
+    .test-banner {
+        position: absolute; top: 40%; left: 0; right: 0;
+        background: red; color: white; text-align: center;
+        font-size: 24px; font-weight: bold; padding: 15px; z-index: 9999;
+        box-shadow: 0 0 20px red;
+    }
+
     /* --- Top Status Bar --- */
     #top-bar {
         position: absolute; top: 0; left: 0; right: 0; height: calc(var(--safe-top) + 30px);
@@ -43,7 +52,6 @@
         text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none;
     }
     
-    /* برچسب نسخه برای تشخیص */
     .version-badge {
         background: var(--blue); color: white; padding: 2px 8px; border-radius: 6px; font-size: 10px; margin-left: 10px;
     }
@@ -209,12 +217,11 @@
     <!-- Top Status Bar -->
     <div id="top-bar">
         <div style="display:flex; align-items:center;">
-            <div id="clock">11:27</div>
-            <div class="version-badge">v28</div>
+            <div id="clock" style="color:red; font-weight:bold;">V28 TEST</div>
         </div>
         <div class="status-icons">
             <span style="color:#888; font-size:16px;">📶</span>
-            <span class="gps-txt" id="gps-status">GPS waiting</span>
+            <span class="gps-txt" id="gps-status">V28 GPS READY</span>
         </div>
     </div>
 
@@ -223,6 +230,9 @@
         
         <!-- PAGE 1: MAP & SPEED -->
         <div class="page" id="page-map">
+            <!-- نشانگر قرمز بزرگ برای تست -->
+            <div class="test-banner">نسخه جدید (TEST) لود شد</div>
+
             <div id="map-container">
                 <div id="map"></div>
             </div>
@@ -446,14 +456,6 @@
             }
         }, {passive: true});
 
-        // --- Clock ---
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
-
         // --- Map Initialization ---
         let map;
         let userLocation = [51.3890, 35.6892]; // Default: Tehran
@@ -521,7 +523,7 @@
             navigator.geolocation.watchPosition(
                 (position) => {
                     gpsStatusEl.classList.add('active');
-                    gpsStatusEl.textContent = 'GPS Active';
+                    gpsStatusEl.textContent = 'V28 ACTIVE';
                     
                     const lat = position.coords.latitude;
                     const lon = position.coords.longitude;
@@ -565,7 +567,7 @@
                 },
                 (error) => {
                     gpsStatusEl.classList.remove('active');
-                    gpsStatusEl.textContent = 'GPS Error';
+                    gpsStatusEl.textContent = 'V28 GPS ERR';
                 },
                 { enableHighAccuracy: true, maximumAge: 1000, timeout: 5000 }
             );
