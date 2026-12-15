@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fa" dir="ltr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Smart Sandero (New Version)</title>
+<title>Smart Sandero</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Sandero">
@@ -11,362 +11,736 @@
 <meta name="theme-color" content="#05080d">
 <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
 <style>
-    :root {
-        --bg: #05080d; --panel: #0b121b; --border: #233046;
-        --blue: #1e7bff; --green: #34c759; --red: #ff3b30; --orange: #f5a524;
-        --text: #fff; --muted: #8a93a1;
-        --st: env(safe-area-inset-top, 20px); --sb: env(safe-area-inset-bottom, 20px);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+:root{
+  --bg:#05080d; --border:#233046;
+  --blue:#1e7bff; --green:#34c759; --red:#ff3b30; --orange:#f5a524;
+  --text:#fff; --muted:#8a93a1;
+  --st:env(safe-area-inset-top,20px); --sb:env(safe-area-inset-bottom,20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+#dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9000;transition:opacity .2s}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#1a222c;color:#fff;padding:14px 18px;border-radius:12px;border:1px solid var(--blue);font-size:13px;max-width:92%;text-align:center;z-index:20000;opacity:0;transition:opacity .3s;pointer-events:none;line-height:1.5}
+#toast.show{opacity:1}
+#toast b{color:var(--blue)}
 
-    /* نوار بالا */
-    #top-bar { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--st) + 30px); padding: var(--st) 20px 0; background: linear-gradient(#000c, transparent); display: flex; justify-content: space-between; align-items: center; z-index: 1000; font-size: 13px; font-weight: 600; text-shadow: 0 1px 3px #000; }
-    .status-icons { display: flex; gap: 10px; align-items: center; font-size: 12px; }
-    .gps-txt { color: var(--orange); font-weight: 700; cursor: pointer; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.1); }
-    .gps-txt.active { color: var(--green); background: rgba(52, 199, 89, 0.2); }
+#top-bar{position:absolute;top:0;left:0;right:0;height:calc(var(--st) + 32px);padding:var(--st) 16px 0;background:linear-gradient(#000c,transparent);display:flex;justify-content:space-between;align-items:center;z-index:1000;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
+.status-icons{display:flex;gap:8px;align-items:center;font-size:12px;pointer-events:auto}
+.gps-txt{color:var(--orange);font-weight:700;cursor:pointer;padding:4px 8px;border-radius:6px;background:#ffffff14}
+.gps-txt.active{color:var(--green);background:#34c75933}
+.gps-txt.err{color:var(--red);background:#ff3b3033}
+#ver-badge{background:var(--blue);color:#fff;font-size:10px;padding:2px 6px;border-radius:5px;font-weight:700}
 
-    /* مدیریت صفحات - فقط این کلاس باعث نمایش می‌شود */
-    .page { position: absolute; inset: 0; display: none; flex-direction: column; z-index: 1; }
-    .page.active { display: flex; z-index: 2; }
+.page{position:absolute;inset:0;display:none;flex-direction:column;z-index:1}
+.page.active{display:flex;z-index:2}
 
-    /* ================= صفحه ۱: نقشه ================= */
-    #page-map { background: #cfe4f8; }
-    #gl { position: absolute; inset: 0; z-index: 1; }
-    .vl { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: linear-gradient(90deg, #05080d 0%, rgba(5,8,13,0.9) 80%, transparent 100%); pointer-events: none; z-index: 2; }
-    
-    .hl { position: absolute; left: 8%; top: 40%; transform: translateY(-50%); text-align: center; z-index: 5; pointer-events: none; }
-    #spd { font-size: 110px; font-weight: 300; line-height: 1; font-style: italic; color: #fff; }
-    .unit { font-size: 16px; color: #cfd6df; margin-top: -5px; }
-    
-    .rpbox { position: absolute; left: 8%; bottom: 25%; width: 20%; z-index: 5; pointer-events: none; }
-    .rpbox .lbl { font-size: 13px; color: #fff; margin-bottom: 8px; display: block; }
-    .rseg { display: flex; gap: 4px; flex-wrap: wrap; }
-    .rseg i { display: block; width: 10px; height: 10px; border-radius: 2px; background: #3a4452; }
-    .rseg i.on { background: var(--blue); }
+#page-map{background:#cfe4f8}
+#gl{position:absolute;inset:0;z-index:1}
+.vl{position:absolute;left:0;top:0;bottom:0;width:38%;background:linear-gradient(90deg,#05080d 0%,rgba(5,8,13,.92) 78%,transparent 100%);pointer-events:none;z-index:3}
+.hl{position:absolute;left:6%;top:38%;transform:translateY(-50%);text-align:center;z-index:5;width:24%;pointer-events:none}
+#spd{font-size:110px;font-weight:300;line-height:1;font-style:italic;font-variant-numeric:tabular-nums;color:#fff}
+.unit{font-size:16px;color:#cfd6df;margin-top:-5px}
+.rpbox{position:absolute;left:6%;bottom:25%;width:24%;z-index:5;pointer-events:none}
+.rpbox .lbl{font-size:13px;color:#fff;letter-spacing:1px;margin-bottom:8px;display:block}
+.rseg{display:flex;gap:4px;flex-wrap:nowrap}
+.rseg i{display:block;width:10px;height:10px;border-radius:2px;background:#3a4452}
+.rseg i.on{background:var(--blue)}
 
-    .pill { position: absolute; top: calc(var(--st) + 40px); left: 55%; transform: translateX(-50%); background: rgba(11,18,27,.9); border: 1px solid var(--border); border-radius: 12px; padding: 10px 24px; text-align: center; z-index: 10; cursor: pointer; }
-    .pill b { display: block; font-size: 14px; color: #fff; }
-    
-    .mc { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; z-index: 10; }
-    .fc { width: 46px; height: 46px; border-radius: 50%; background: rgba(11,18,27,.9); border: 1px solid var(--border); color: #fff; display: grid; place-items: center; font-size: 20px; cursor: pointer; }
-    .fc svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+.pill{position:absolute;top:calc(var(--st) + 42px);left:54%;transform:translateX(-50%);background:#0b121be6;border:1px solid var(--border);border-radius:14px;padding:10px 22px;text-align:center;z-index:20;cursor:pointer;backdrop-filter:blur(8px);color:#fff;text-decoration:none;font-size:14px;font-weight:700}
+.pill small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:2px}
 
-    .carm { position: absolute; left: 55%; top: 60%; width: 44px; height: 70px; transform: translate(-50%,-50%); pointer-events: none; z-index: 4; filter: drop-shadow(0 0 10px #2f8cffaa); }
+#nav-banner{position:absolute;top:calc(var(--st) + 95px);left:50%;transform:translateX(-50%);background:#0b121bf5;border:1px solid var(--blue);border-radius:14px;padding:10px 16px;display:none;align-items:center;gap:12px;z-index:25;backdrop-filter:blur(8px);max-width:92%;box-shadow:0 4px 20px #000a}
+#nav-banner.show{display:flex}
+#nav-banner .nicon{width:38px;height:38px;background:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+#nav-banner .ntext{flex:1;min-width:0}
+#nav-banner .ntitle{font-weight:700;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav-banner .nsub{font-size:10px;color:#cfd6df;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav-banner button{background:#c0392b;border:0;color:#fff;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
 
-    /* دکمه‌های پایین نقشه */
-    .vb { position: absolute; left: 20px; bottom: calc(var(--sb) + 15px); height: 44px; padding: 0 24px; border-radius: 12px; background: rgba(11,18,27,.9); border: 1px solid var(--border); color: var(--orange); display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; z-index: 10; cursor: pointer; }
-    .vb svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .ab { position: absolute; right: 20px; bottom: calc(var(--sb) + 15px); width: 50px; height: 44px; border-radius: 12px; background: rgba(11,18,27,.9); border: 1px solid var(--border); color: #fff; display: grid; place-items: center; z-index: 10; cursor: pointer; }
-    .ab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+.mc{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:10}
+.fc{width:44px;height:44px;border-radius:50%;background:#0b121be6;border:1px solid var(--border);color:#fff;display:grid;place-items:center;font-size:20px;cursor:pointer;backdrop-filter:blur(6px)}
+.fc svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 
-    /* ================= صفحه ۲: کارپلی ================= */
-    #page-carplay { background: radial-gradient(ellipse at 50% 0%, #0d1421 0%, #05080d 75%); padding: calc(var(--st) + 50px) 20px 20px; align-items: center; overflow-y: auto; }
-    .back-btn { background: var(--blue); color: #fff; border: 0; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; margin-bottom: 20px; align-self: flex-start; }
-    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; width: 100%; max-width: 800px; margin: 0 auto; }
-    .app-icon { aspect-ratio: 1; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; position: relative; overflow: hidden; box-shadow: inset 0 1px 0 #ffffff55, 0 6px 14px #0008; }
-    .app-icon:active { transform: scale(.95); }
-    .app-icon svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 2; }
-    .app-icon span { font-size: 10px; font-weight: 700; text-align: center; padding: 0 4px; color: #fff; }
+.carm{position:absolute;left:55%;top:60%;width:44px;height:70px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 0 10px #2f8cffaa)}
 
-    .c-contacts { background: linear-gradient(145deg, #ffb340, #ff8a00); }
-    .c-phone { background: linear-gradient(145deg, #4cd964, #1fa84a); }
-    .c-music { background: linear-gradient(145deg, #ff9a1f, #e66a00); }
-    .c-nav { background: linear-gradient(145deg, #4aa3ff, #0a6cff); }
-    .c-files { background: linear-gradient(145deg, #6ec1ff, #2f7de0); }
-    .c-radio { background: linear-gradient(145deg, #c77dff, #8e3fd1); }
-    .c-camera { background: linear-gradient(145deg, #9aa5b4, #6b7380); }
-    .c-obd { background: linear-gradient(145deg, #f5a524, #b8760a); }
-    .c-weather { background: linear-gradient(145deg, #6fd3ff, #2f9bd6); }
-    .c-search { background: linear-gradient(145deg, #ff6b5e, #d92d20); }
-    .c-settings { background: linear-gradient(145deg, #a5adba, #6b7380); }
-    .c-cal { background: linear-gradient(145deg, #ff5e55, #d62d25); }
-    .c-ig { background: linear-gradient(45deg, #fdf497, #fd5949 30%, #d6249f 65%, #285aeb); }
-    .c-gmail { background: #fff; }
-    .c-gmail svg { stroke: #ea4335; stroke-width: 2.5; }
-    .c-gmail span { color: #333; }
-    .c-vpn { background: linear-gradient(145deg, #30d5c8, #0a8f86); }
-    .c-vstatus { background: linear-gradient(145deg, #f5a524, #b8760a); }
+.vb{position:absolute;left:18px;bottom:calc(var(--sb) + 14px);height:44px;padding:0 22px;border-radius:12px;background:#0b121be6;border:1px solid var(--border);color:var(--orange);display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:1px;z-index:10;cursor:pointer;backdrop-filter:blur(6px)}
+.vb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.ab{position:absolute;right:18px;bottom:calc(var(--sb) + 14px);width:50px;height:44px;border-radius:12px;background:#0b121be6;border:1px solid var(--border);color:#fff;display:grid;place-items:center;z-index:10;cursor:pointer;backdrop-filter:blur(6px)}
+.ab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 
-    .smart-control { width: 100%; max-width: 800px; margin-top: 25px; padding: 15px; background: #2a2210; border: 1px solid var(--orange); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-    .smart-control b { color: var(--orange); font-size: 15px; }
-    .smart-control small { color: #9c7a33; font-size: 10px; }
+#gps-activate{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#1e7bff;color:#fff;padding:22px 32px;border-radius:16px;border:0;font-size:17px;font-weight:700;z-index:60;box-shadow:0 8px 30px #1e7bff66;cursor:pointer;text-align:center;line-height:1.5}
 
-    /* ================= صفحه ۳: وضعیت خودرو ================= */
-    #page-status { background: #05080d; padding: calc(var(--st) + 50px) 20px 20px; overflow-y: auto; }
-    .status-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; width: 100%; max-width: 1000px; margin: 0 auto 30px; flex-wrap: wrap; gap: 15px; }
-    .sh-left { display: flex; align-items: center; gap: 15px; }
-    .status-title { font-size: 24px; font-weight: 700; color: #fff; }
-    .status-title small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
-    .sh-right { display: flex; align-items: center; gap: 10px; }
-    .obd-chip { background: #1a222c; color: var(--orange); padding: 10px 15px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-    .apps-btn { background: #1a222c; color: #fff; border: 0; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+#page-carplay{background:radial-gradient(ellipse at 50% 0%,#0d1421 0%,#05080d 75%);padding:calc(var(--st) + 48px) 16px 16px;align-items:center;overflow-y:auto}
+.top-nav-row{width:100%;max-width:1040px;display:flex;justify-content:flex-start;margin-bottom:12px}
+.back-btn{background:var(--blue);color:#fff;border:0;padding:10px 18px;border-radius:20px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;max-width:1040px;margin:0 auto}
+.app-icon{aspect-ratio:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff55,0 6px 14px #0008;transition:transform .1s;text-decoration:none;color:#fff;border:0;background:#222}
+.app-icon::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff33,transparent 55%);pointer-events:none}
+.app-icon:active{transform:scale(.93)}
+.app-icon svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;z-index:1}
+.app-icon span{font-size:9.5px;font-weight:700;z-index:1;text-align:center;padding:0 4px;line-height:1.15;color:#fff}
 
-    .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; max-width: 1000px; margin: 0 auto; }
-    .status-card { background: #14191f; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 40px 20px; min-height: 250px; }
-    .status-card svg { width: 60px; height: 60px; stroke: var(--orange); fill: none; stroke-width: 2; }
-    .status-card .label { font-size: 14px; color: var(--muted); text-align: center; margin-top: 10px; }
-    .status-card .value { font-size: 40px; font-weight: 300; color: #fff; margin-top: 10px; }
-    .status-card .unit { font-size: 16px; color: var(--muted); margin-top: -10px; }
+.c-phone{background:linear-gradient(145deg,#4cd964,#1fa84a)}
+.c-messages{background:linear-gradient(145deg,#4cd964,#22a54a)}
+.c-maps{background:linear-gradient(145deg,#4aa3ff,#0a6cff)}
+.c-music{background:linear-gradient(145deg,#ff5e55,#d62d25)}
+.c-google{background:linear-gradient(145deg,#ff6b5e,#d92d20)}
+.c-instagram{background:linear-gradient(45deg,#fdf497,#fd5949 30%,#d6249f 65%,#285aeb)}
+.c-gmail{background:#fff}
+.c-gmail svg{stroke:#ea4335;stroke-width:2.5}
+.c-gmail span{color:#333}
+.c-whatsapp{background:linear-gradient(145deg,#4cd964,#128c7e)}
+.c-settings{background:linear-gradient(145deg,#a5adba,#6b7380)}
+.c-obd{background:linear-gradient(145deg,#f5a524,#b8760a)}
+.c-status{background:linear-gradient(145deg,#f5a524,#b8760a)}
 
-    @media (orientation: landscape) {
-        .app-grid { grid-template-columns: repeat(8, 1fr); max-width: 1000px; }
-        .status-grid { grid-template-columns: repeat(4, 1fr); max-width: 1200px; }
-    }
+.smart-control{width:100%;max-width:1040px;margin-top:18px;padding:12px;background:#2a2210;border:1px solid var(--orange);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.smart-control b{color:var(--orange);font-size:15px;letter-spacing:1px}
+.smart-control small{color:#9c7a33;font-size:10px;letter-spacing:1px}
+.dots{display:flex;gap:10px;margin-top:12px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#444;cursor:pointer}
+.dots i.active{background:#fff}
+
+#page-status{background:#05080d;padding:calc(var(--st) + 46px) 20px 20px;overflow-y:auto}
+.status-header{width:100%;max-width:1040px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.sh-left{display:flex;align-items:center;gap:14px}
+.status-title{font-size:22px;font-weight:700;color:#fff}
+.status-title small{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;font-weight:400}
+.sh-right{display:flex;align-items:center;gap:10px}
+.obd-chip{background:#1a222c;color:var(--orange);padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700}
+.apps-btn{background:#1a222c;color:#fff;border:0;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:100%;max-width:1040px;margin:0 auto}
+.status-card{background:#14191f;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 14px;min-height:230px}
+.status-card svg{width:54px;height:54px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.status-card .label{font-size:12px;color:var(--muted);letter-spacing:1px;text-align:center;margin-top:8px}
+.status-card .value{font-size:36px;font-weight:300;color:#fff;margin-top:12px}
+.status-card .unit{font-size:14px;color:var(--muted)}
+
+.modal{position:fixed;inset:0;background:#000d;z-index:10000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.modal.open{display:flex !important}
+.mbox{width:92%;max-width:460px;max-height:85vh;overflow-y:auto;background:#101720;border:1px solid var(--border);border-radius:20px;padding:20px;color:#fff}
+.mbox h3{margin-bottom:14px;font-size:16px;text-align:center}
+.mbox input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #2a3340;background:#05080d;color:#fff;font-size:15px;margin-bottom:10px;outline:none}
+.mbtn{width:100%;padding:12px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px}
+.mbtn.sec{background:#222a35}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:14px}
+.row input[type=range]{width:50%;accent-color:var(--blue)}
+.row input[type=color]{width:48px;height:34px;border:0;background:none}
+.result-item{width:100%;text-align:left;background:#1a222c;border:1px solid var(--border);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;display:block}
+.result-item:active{background:#233046}
+.result-item .rn{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
+.result-item .ra{font-size:11px;color:var(--muted);line-height:1.3}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin:8px 0 14px;line-height:1.5}
+
+@media(orientation:portrait){
+  .vl{width:100%;height:50%;background:linear-gradient(#05080d 0%,rgba(5,8,13,.85) 60%,transparent 100%)}
+  .hl{top:24%;left:50%;transform:translate(-50%,-50%)}
+  #spd{font-size:88px}
+  .rpbox{top:38%;left:50%;transform:translateX(-50%);bottom:auto;width:220px}
+  .carm{left:50%;top:65%}
+  .pill{left:50%;top:calc(var(--st) + 12px)}
+  #nav-banner{top:calc(var(--st) + 70px)}
+}
+@media(orientation:landscape){
+  .app-grid{grid-template-columns:repeat(8,1fr);max-width:1040px}
+  .status-grid{grid-template-columns:repeat(4,1fr);max-width:1200px}
+}
 </style>
 </head>
 <body>
 
-<!-- اسکریپت پاکسازی حافظه مخفی (Kill Switch) -->
-<script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-            for(let registration of registrations) {
-                registration.unregister();
-            }
-        });
-    }
-    // پاک کردن حافظه لوکال قدیمی
-    localStorage.clear();
-</script>
+<div id="dimmer"></div>
+<div id="toast"></div>
 
-<!-- نوار بالا -->
 <div id="top-bar">
-    <div id="clock">--:--</div>
-    <div class="status-icons">
-        <span class="gps-txt" id="gps-status" onclick="startGPS()">GPS waiting</span>
-    </div>
+  <div style="display:flex;align-items:center;gap:8px;pointer-events:auto">
+    <span id="clock">--:--</span>
+    <span id="ver-badge">V58</span>
+  </div>
+  <div class="status-icons">
+    <button onclick="openModal('theme-modal')" style="background:none;border:0;color:#f5a524;font-size:16px;cursor:pointer">⚙️</button>
+    <span class="gps-txt" id="gps-status" onclick="startGPS()">GPS waiting</span>
+    <span>🌡️ 12°C</span>
+  </div>
 </div>
 
-<!-- ================= صفحه ۱: نقشه ================= -->
 <div class="page active" id="page-map">
-    <div id="gl"></div>
-    <div class="vl"></div>
+  <div id="gl"></div>
+  <div class="vl"></div>
 
-    <div class="hl">
-        <div id="spd">0</div>
-        <div class="unit">km/h</div>
+  <div class="hl"><div id="spd">0</div><div class="unit">km/h</div></div>
+
+  <div class="rpbox">
+    <span class="lbl">RPM</span>
+    <div class="rseg" id="rseg">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
+  </div>
 
-    <div class="rpbox">
-        <span class="lbl">RPM</span>
-        <div class="rseg" id="rseg">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
+  <svg class="carm" viewBox="-30 -46 60 92">
+    <ellipse cx="0" cy="6" rx="26" ry="42" fill="#000" opacity=".35"/>
+    <g fill="#0a0d12">
+      <rect x="-21" y="-26" width="5" height="14" rx="2"/><rect x="16" y="-26" width="5" height="14" rx="2"/>
+      <rect x="-21" y="12" width="5" height="14" rx="2"/><rect x="16" y="12" width="5" height="14" rx="2"/>
+    </g>
+    <rect x="-18" y="-37" width="36" height="74" rx="15" fill="#fff" stroke="#4aa3ff" stroke-width="1.8"/>
+    <polygon points="-12,-17 12,-17 14,-3 -14,-3" fill="#1b2635"/>
+    <rect x="-13" y="-3" width="26" height="22" rx="6" fill="#eef1f5"/>
+    <polygon points="-13,20 13,20 11,29 -11,29" fill="#1b2635"/>
+    <rect x="-14" y="-36" width="9" height="3" rx="1.5" fill="#fff6c8"/>
+    <rect x="5" y="-36" width="9" height="3" rx="1.5" fill="#fff6c8"/>
+    <rect x="-14" y="34" width="9" height="2.5" rx="1" fill="#ff3b30"/>
+    <rect x="5" y="34" width="9" height="2.5" rx="1" fill="#ff3b30"/>
+  </svg>
+
+  <div class="pill" onclick="openSearchModal()">
+    Where to?
+    <small>Tap to search a destination</small>
+  </div>
+
+  <div id="nav-banner">
+    <div class="nicon">➡️</div>
+    <div class="ntext">
+      <div class="ntitle" id="nb-title">—</div>
+      <div class="nsub" id="nb-sub">—</div>
     </div>
+    <button onclick="stopNavigation()">STOP</button>
+  </div>
 
-    <svg class="carm" viewBox="-30 -46 60 92">
-        <ellipse cx="0" cy="6" rx="26" ry="42" fill="#000" opacity=".35"/>
-        <g fill="#0a0d12"><rect x="-21" y="-26" width="5" height="14" rx="2"/><rect x="16" y="-26" width="5" height="14" rx="2"/><rect x="-21" y="12" width="5" height="14" rx="2"/><rect x="16" y="12" width="5" height="14" rx="2"/></g>
-        <rect x="-18" y="-37" width="36" height="74" rx="15" fill="#fff" stroke="#4aa3ff" stroke-width="1.8"/>
-        <polygon points="-12,-17 12,-17 14,-3 -14,-3" fill="#1b2635"/>
-        <rect x="-13" y="-3" width="26" height="22" rx="6" fill="#eef1f5"/>
-        <polygon points="-13,20 13,20 11,29 -11,29" fill="#1b2635"/>
-        <rect x="-14" y="-36" width="9" height="3" rx="1.5" fill="#fff6c8"/>
-        <rect x="5" y="-36" width="9" height="3" rx="1.5" fill="#fff6c8"/>
-        <rect x="-14" y="34" width="9" height="2.5" rx="1" fill="#ff3b30"/>
-        <rect x="5" y="34" width="9" height="2.5" rx="1" fill="#ff3b30"/>
-    </svg>
+  <button id="gps-activate" onclick="startGPS()">📍<br>TAP TO ACTIVATE GPS</button>
 
-    <div class="pill">
-        <b>Where to?</b>
-    </div>
-
-    <div class="mc">
-        <button class="fc"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-        <button class="fc" onclick="map.zoomIn()">+</button>
-        <button class="fc" onclick="map.zoomOut()">&minus;</button>
-    </div>
-
-    <!-- دکمه‌های پایین نقشه - دقیقا مثل تصویر شما -->
-    <button class="vb" onclick="showPage('page-status')">
-        <svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
-        VEHICLE STATUS
+  <div class="mc">
+    <button class="fc" onclick="toggleVoice()" id="voice-btn" title="Voice guidance">
+      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
     </button>
-    <button class="ab" onclick="showPage('page-carplay')">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <button class="fc" onclick="recenterMap()" title="Recenter">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
     </button>
+    <button class="fc" onclick="zoomMap(1)">+</button>
+    <button class="fc" onclick="zoomMap(-1)">−</button>
+  </div>
+
+  <button class="vb" onclick="showPage('page-status')">
+    <svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+    VEHICLE STATUS
+  </button>
+
+  <button class="ab" onclick="showPage('page-carplay')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+  </button>
 </div>
 
-<!-- ================= صفحه ۲: برنامه‌ها ================= -->
 <div class="page" id="page-carplay">
+  <div class="top-nav-row">
     <button class="back-btn" onclick="showPage('page-map')">◀ DASHBOARD</button>
+  </div>
 
-    <div class="app-grid">
-        <div class="app-icon c-contacts" onclick="openApp('tel:')"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>CONTACTS</span></div>
-        <div class="app-icon c-phone" onclick="openApp('tel:')"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>PHONE</span></div>
-        <div class="app-icon c-music" onclick="openApp('vlc://')"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>MUSIC (VLC)</span></div>
-        <div class="app-icon c-nav" onclick="openApp('maps://')"><svg viewBox="0 0 24 24"><path d="M3 6.6v12.8l6-2.8 6 2.8 6-2.8V3.8l-6 2.8-6-2.8z"/><path d="M9 3.8v12.8M15 6.6v12.8"/></svg><span>NAVIGATION</span></div>
-        <div class="app-icon c-files" onclick="openApp('shareddocuments://')"><svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg><span>FILES</span></div>
-        <div class="app-icon c-radio" onclick="openApp('music://')"><svg viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2"/><circle cx="12" cy="12" r="2"/></svg><span>RADIO</span></div>
-        <div class="app-icon c-camera" onclick="openApp('photos-redirect://')"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg><span>CAMERA</span></div>
-        <div class="app-icon c-obd" onclick="showPage('page-status')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 14l3-3 3 3 4-5"/></svg><span>OBD2</span></div>
+  <div class="app-grid">
+    <a class="app-icon c-phone" href="tel:">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>PHONE</span>
+    </a>
+    <a class="app-icon c-messages" href="sms:">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>MESSAGES</span>
+    </a>
+    <a class="app-icon c-maps" href="https://maps.apple.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M3 6.6v12.8l6-2.8 6 2.8 6-2.8V3.8l-6 2.8-6-2.8z"/><path d="M9 3.8v12.8M15 6.6v12.8"/></svg>
+      <span>MAPS</span>
+    </a>
+    <a class="app-icon c-music" href="https://music.apple.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>MUSIC</span>
+    </a>
+    <a class="app-icon c-google" href="https://www.google.com" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>GOOGLE</span>
+    </a>
+    <a class="app-icon c-instagram" href="https://instagram.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.5 6.5h.01"/></svg>
+      <span>INSTAGRAM</span>
+    </a>
+    <a class="app-icon c-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M4 19V6.5L12 13l8-6.5V19"/></svg>
+      <span>GMAIL</span>
+    </a>
+    <a class="app-icon c-whatsapp" href="https://wa.me/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span>WHATSAPP</span>
+    </a>
+    <button class="app-icon c-settings" onclick="openModal('theme-modal')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>SETTINGS</span>
+    </button>
+    <button class="app-icon c-obd" onclick="showPage('page-status')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 14l3-3 3 3 4-5"/></svg>
+      <span>OBD2</span>
+    </button>
+    <button class="app-icon c-status" onclick="showPage('page-status')">
+      <svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+      <span>STATUS</span>
+    </button>
+  </div>
 
-        <div class="app-icon c-weather" onclick="openApp('weather://')"><svg viewBox="0 0 24 24"><path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4M15.9 12.7a4 4 0 0 0-5.9-4.2M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg><span>WEATHER</span></div>
-        <div class="app-icon c-search" onclick="openApp('https://www.google.com')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>GOOGLE SEARCH</span></div>
-        <div class="app-icon c-settings" onclick="openApp('App-Prefs://')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>SETTINGS</span></div>
-        <div class="app-icon c-cal" onclick="openApp('calshow://')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>CALENDAR</span></div>
-        <div class="app-icon c-ig" onclick="openApp('instagram://app')"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.5 6.5h.01"/></svg><span>INSTAGRAM</span></div>
-        <div class="app-icon c-gmail" onclick="openApp('googlegmail://')"><svg viewBox="0 0 24 24"><path d="M4 19V6.5L12 13l8-6.5V19"/></svg><span>GMAIL</span></div>
-        <div class="app-icon c-vpn" onclick="alert('VPN Settings')"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>VPN</span></div>
-        <div class="app-icon c-vstatus" onclick="showPage('page-status')"><svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg><span>VEHICLE STATUS</span></div>
-    </div>
+  <div class="smart-control" onclick="showToast('ESP32 Smart Control is not connected yet')">
+    <b>&gt; SMART CONTROL &#9881;</b>
+    <small>ESP32 CONNECTION &amp; CONTROL</small>
+  </div>
 
-    <div class="smart-control">
-        <b>&gt; SMART CONTROL &#9881;</b>
-        <small>ESP32 CONNECTION &amp; CONTROL</small>
-    </div>
+  <div class="dots">
+    <i onclick="showPage('page-map')"></i>
+    <i class="active" onclick="showPage('page-carplay')"></i>
+    <i onclick="showPage('page-status')"></i>
+  </div>
 </div>
 
-<!-- ================= صفحه ۳: وضعیت خودرو ================= -->
 <div class="page" id="page-status">
-    <div class="status-header">
-        <div class="sh-left">
-            <button class="back-btn" onclick="showPage('page-map')" style="margin-bottom:0;">◀ DASHBOARD</button>
-            <div class="status-title">اطلاعات خودرو <small>VEHICLE STATUS</small></div>
-        </div>
-        <div class="sh-right">
-            <div class="obd-chip">OBD2: not connected</div>
-            <button class="apps-btn" onclick="showPage('page-carplay')">&#9638; APPS</button>
-        </div>
+  <div class="status-header">
+    <div class="sh-left">
+      <button class="back-btn" onclick="showPage('page-map')">◀ DASHBOARD</button>
+      <div class="status-title">Vehicle Information <small>VEHICLE STATUS</small></div>
     </div>
-
-    <div class="status-grid">
-        <div class="status-card">
-            <svg viewBox="0 0 24 24"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/></svg>
-            <div class="label">ENGINE COOLANT</div>
-            <div class="value">--</div>
-            <div class="unit">°C</div>
-        </div>
-        <div class="status-card">
-            <svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5 12 2.5C11.5 5 10 7.4 8 9.5 6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
-            <div class="label">ENGINE OIL</div>
-            <div class="value">--</div>
-            <div class="unit">°C</div>
-        </div>
-        <div class="status-card">
-            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 12h4M8 10v4"/></svg>
-            <div class="label">BATTERY</div>
-            <div class="value">--</div>
-            <div class="unit">V</div>
-        </div>
-        <div class="status-card">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M13 9h2.5a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M5.5 7.5h5"/></svg>
-            <div class="label">FUEL LEVEL</div>
-            <div class="value">--</div>
-            <div class="unit">%</div>
-        </div>
+    <div class="sh-right">
+      <div class="obd-chip">OBD2: not connected</div>
+      <button class="apps-btn" onclick="showPage('page-carplay')">&#9638; APPS</button>
     </div>
+  </div>
+  <div class="status-grid">
+    <div class="status-card"><svg viewBox="0 0 24 24"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/></svg><div class="label">ENGINE COOLANT</div><div class="value">--</div><div class="unit">°C</div></div>
+    <div class="status-card"><svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5 12 2.5C11.5 5 10 7.4 8 9.5 6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><div class="label">ENGINE OIL</div><div class="value">--</div><div class="unit">°C</div></div>
+    <div class="status-card"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 12h4M8 10v4"/></svg><div class="label">BATTERY</div><div class="value">--</div><div class="unit">V</div></div>
+    <div class="status-card"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M13 9h2.5a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M5.5 7.5h5"/></svg><div class="label">FUEL LEVEL</div><div class="value">--</div><div class="unit">%</div></div>
+  </div>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+<div class="modal" id="search-modal" onclick="if(event.target===this)closeModal('search-modal')">
+  <div class="mbox">
+    <h3>Where to?</h3>
+    <input type="text" id="dest-input" placeholder="Address, place, or lat,lon" autocomplete="off" autocapitalize="off" inputmode="search">
+    <button class="mbtn" onclick="searchDestination()">🔍 SEARCH</button>
+    <div id="search-results"></div>
+    <button class="mbtn sec" onclick="closeModal('search-modal')">Cancel</button>
+    <div class="hint">Type an address or coordinates (35.7000,51.4000).</div>
+  </div>
+</div>
+
+<div class="modal" id="theme-modal" onclick="if(event.target===this)closeModal('theme-modal')">
+  <div class="mbox">
+    <h3>Display Settings</h3>
+    <div class="row"><label>Brightness (night dim)</label><input type="range" min="0" max="80" value="0" oninput="setBrightness(this.value)"></div>
+    <div class="row"><label>Background color</label><input type="color" value="#05080d" oninput="document.body.style.background=this.value;document.documentElement.style.setProperty('--bg',this.value)"></div>
+    <div class="row"><label>Accent color</label><input type="color" value="#1e7bff" oninput="document.documentElement.style.setProperty('--blue',this.value)"></div>
+    <button class="mbtn" onclick="closeModal('theme-modal')">Close</button>
+  </div>
+</div>
+
 <script>
-    // ۱. تابع تغییر صفحه
-    function showPage(id) {
-        document.querySelectorAll('.page').forEach(function(p) {
-            p.classList.remove('active');
-        });
-        document.getElementById(id).classList.add('active');
-        if (id === 'page-map' && window.map) {
-            setTimeout(function() { window.map.resize(); }, 200);
-        }
-    }
+/* --- Helpers --- */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.getElementById(id).classList.add('active');
+  if(id==='page-map' && window.map){try{setTimeout(function(){window.map.resize()},180)}catch(e){}}
+}
+function openModal(id){var m=document.getElementById(id);if(m)m.classList.add('open')}
+function closeModal(id){var m=document.getElementById(id);if(m)m.classList.remove('open')}
+function openSearchModal(){
+  document.getElementById('search-results').innerHTML='';
+  document.getElementById('dest-input').value='';
+  openModal('search-modal');
+  setTimeout(function(){try{document.getElementById('dest-input').focus()}catch(e){}},150);
+}
+function setBrightness(v){document.getElementById('dimmer').style.opacity=v/100}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function showToast(msg,ms){
+  var t=document.getElementById('toast');
+  t.innerHTML=msg;t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(function(){t.classList.remove('show')},ms||4000);
+}
 
-    // ۲. ساعت
-    setInterval(function(){
-        var d = new Date(), h = d.getHours(), m = d.getMinutes();
-        document.getElementById('clock').textContent = (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
-    }, 1000);
+setInterval(function(){
+  var d=new Date(),h=d.getHours(),m=d.getMinutes();
+  document.getElementById('clock').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+},1000);
 
-    // ۳. باز کردن اپلیکیشن‌ها
-    function openApp(url) {
-        var start = Date.now();
-        window.location.href = url;
-        setTimeout(function(){
-            if (Date.now() - start < 1500 && !document.hidden) {
-                alert('اپلیکیشن روی گوشی نصب نیست یا iOS اجازه باز کردن مستقیم آن را نداد.');
-            }
-        }, 1100);
-    }
+/* --- Map --- */
+var map=null,userMarker=null,isFollowing=true;
+var speedEl=document.getElementById('spd');
+var gpsEl=document.getElementById('gps-status');
+var rsegBars=document.querySelectorAll('#rseg i');
+var voiceEnabled=false;
+var currentRoute=null,destName='',destMarker=null;
+var navActive=false,lastSpokenDist=0;
 
-    // ۴. نقشه و GPS
-    var map, userMarker, isFollowing = true, lastPos = null;
-    var speedEl = document.getElementById('spd');
-    var gpsEl = document.getElementById('gps-status');
-    var rsegBars = document.querySelectorAll('#rseg i');
-
-    window.map = new maplibregl.Map({
-        container: 'gl',
-        style: 'https://tiles.openfreemap.org/styles/liberty',
-        center: [51.3890, 35.6892], // تهران
-        zoom: 16.5, pitch: 60, bearing: 0, attributionControl: false
+function initMap(){
+  if(typeof maplibregl==='undefined'){console.warn('MapLibre not loaded');return}
+  try{
+    map=new maplibregl.Map({
+      container:'gl',
+      style:'https://tiles.openfreemap.org/styles/liberty',
+      center:[51.3890,35.6892],
+      zoom:16.5,pitch:60,bearing:0,attributionControl:false
     });
-
-    window.map.on('load', function(){
-        var el = document.createElement('div');
-        el.style.width = '14px'; el.style.height = '14px'; el.style.borderRadius = '50%';
-        el.style.background = '#1e7bff'; el.style.boxShadow = '0 0 12px #1e7bff';
-        userMarker = new maplibregl.Marker({ element: el }).setLngLat([51.3890, 35.6892]).addTo(window.map);
+    window.map=map;
+    map.on('load',function(){
+      var el=document.createElement('div');
+      el.style.cssText='width:16px;height:16px;border-radius:50%;background:#1e7bff;box-shadow:0 0 14px #1e7bff;border:2px solid #fff';
+      userMarker=new maplibregl.Marker({element:el}).setLngLat([51.3890,35.6892]).addTo(map);
     });
-    
-    window.map.on('dragstart', function(){ isFollowing = false; });
+    map.on('dragstart',function(){isFollowing=false});
+  }catch(e){console.warn('Map init error:',e)}
+}
+function zoomMap(d){if(map)map.easeTo({zoom:map.getZoom()+d})}
+function recenterMap(){isFollowing=true;if(map&&gpsPos)map.easeTo({center:[gpsPos.lon,gpsPos.lat],zoom:16.5,pitch:60,duration:800})}
 
-    function startGPS() {
-        if (!navigator.geolocation) {
-            gpsEl.textContent = 'GPS پشتیبانی نمی‌شود';
-            gpsEl.className = 'gps-txt err';
-            return;
-        }
-        gpsEl.textContent = 'در حال اتصال...';
-        
-        navigator.geolocation.watchPosition(
-            function(pos) {
-                gpsEl.textContent = 'GPS Active';
-                gpsEl.className = 'gps-txt active';
+/* --- GPS: EXACT original Smart Sandero v27 pattern --- */
+var gpsWatch=null;
+var gpsState='off';           // 'off', 'wait', 'ok', 'err'
+var gpsT=0;                   // time when startGPS() was called
+var gpsPos=null;              // {lat, lon, acc, t}
+var gpsErr='';
+var gpsUpdateCount=0;
+var gpsErrorCount=0;
 
-                var lat = pos.coords.latitude, lon = pos.coords.longitude;
-                var spd = 0;
+function startGPS(){
+  if(!navigator.geolocation){
+    gpsState='err';
+    gpsErr='GPS not supported';
+    gpsEl.textContent='NO GPS SUPPORT';
+    gpsEl.className='gps-txt err';
+    return;
+  }
+  gpsState='wait';
+  gpsT=Date.now();
+  gpsEl.textContent='Connecting...';
+  gpsEl.className='gps-txt';
+  hideGpsActivate();
 
-                if (pos.coords.speed != null && pos.coords.speed >= 0) {
-                    spd = pos.coords.speed * 3.6;
-                } else if (lastPos) {
-                    var R = 6371000, dLat = (lat - lastPos.lat)*Math.PI/180, dLon = (lon - lastPos.lon)*Math.PI/180;
-                    var a = Math.sin(dLat/2)**2 + Math.cos(lastPos.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLon/2)**2;
-                    var dist = 2 * R * Math.asin(Math.sqrt(a));
-                    var dt = (pos.timestamp - lastPos.t) / 1000;
-                    if (dt > 0) spd = (dist / dt) * 3.6;
-                }
-                if (spd < 2) spd = 0;
-                speedEl.textContent = Math.round(spd);
+  if(gpsWatch!==null){
+    try{navigator.geolocation.clearWatch(gpsWatch)}catch(e){}
+    gpsWatch=null;
+  }
 
-                var bars = Math.min(15, Math.max(1, Math.floor((800 + spd * 30) / 7000 * 15)));
-                rsegBars.forEach(function(b, i){ b.classList.toggle('on', i < bars); });
+  // EXACT options from original Smart Sandero v27
+  gpsWatch=navigator.geolocation.watchPosition(
+    function(p){
+      gpsState='ok';
+      gpsErr='';
+      gpsUpdateCount++;
+      onGPSSuccess(p);
+    },
+    function(e){
+      gpsErrorCount++;
+      gpsState=(e.code===1)?'err':'wait';
+      gpsErr=(e.code===1)?'GPS denied: allow Location for Safari'
+            :(e.code===2)?'GPS unavailable'
+            :'GPS timeout, retrying';
+      onGPSError(e);
+    },
+    {enableHighAccuracy:true, maximumAge:1000, timeout:15000}
+  );
+}
 
-                if (window.map) {
-                    var center = [lon, lat];
-                    if (userMarker) userMarker.setLngLat(center);
-                    if (isFollowing) {
-                        var bearing = (spd > 5 && pos.coords.heading != null) ? pos.coords.heading : window.map.getBearing();
-                        window.map.easeTo({ center: center, bearing: bearing, pitch: 60, duration: 800 });
-                    }
-                }
-                lastPos = { lat: lat, lon: lon, t: pos.timestamp };
-            },
-            function(err) {
-                gpsEl.className = 'gps-txt err';
-                if (err.code === 1) {
-                    gpsEl.textContent = 'GPS مسدود است (تنظیمات را چک کنید)';
-                } else {
-                    gpsEl.textContent = 'GPS Timeout';
-                }
-            },
-            { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
-        );
+function onGPSSuccess(p){
+  hideGpsActivate();
+  var c=p.coords;
+  var lat=c.latitude, lon=c.longitude, spd=0;
+
+  if(c.speed!=null && c.speed>=0){
+    spd=c.speed*3.6;
+  } else if(gpsPos){
+    var R=6371000,dLat=(lat-gpsPos.lat)*Math.PI/180,dLon=(lon-gpsPos.lon)*Math.PI/180;
+    var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(gpsPos.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    var dist=2*R*Math.asin(Math.sqrt(a));
+    var dt=(p.timestamp-gpsPos.t)/1000;
+    if(dt>0)spd=(dist/dt)*3.6;
+  }
+  if(spd<2)spd=0;
+
+  gpsPos={lat:lat, lon:lon, acc:c.accuracy, t:p.timestamp};
+
+  gpsEl.textContent='GPS Active';
+  gpsEl.className='gps-txt active';
+
+  speedEl.textContent=Math.round(spd);
+
+  var bars=Math.min(15,Math.max(1,Math.floor((800+spd*30)/7000*15)));
+  rsegBars.forEach(function(b,i){
+    if(i<bars)b.classList.add('on');else b.classList.remove('on');
+  });
+
+  if(map){
+    if(userMarker)userMarker.setLngLat([lon,lat]);
+    if(isFollowing){
+      var bearing=(spd>5 && c.heading!=null)?c.heading:map.getBearing();
+      map.easeTo({center:[lon,lat],bearing:bearing,pitch:60,duration:800});
     }
+  }
 
-    window.onload = function() {
-        startGPS();
-    };
+  if(navActive)updateNavInfo();
+}
+
+function onGPSError(e){
+  gpsEl.className='gps-txt err';
+  if(e && e.code===1){
+    gpsEl.textContent='GPS DENIED (tap)';
+  } else if(e && e.code===2){
+    gpsEl.textContent='GPS UNAVAILABLE';
+  } else {
+    gpsEl.textContent='GPS Timeout (tap)';
+  }
+}
+
+/* --- Show big activate button after 6s if no GPS --- */
+var _gpsActivateTimer=null;
+function hideGpsActivate(){
+  try{
+    var btn=document.getElementById('gps-activate');
+    if(btn)btn.style.display='none';
+    if(_gpsActivateTimer){clearTimeout(_gpsActivateTimer);_gpsActivateTimer=null}
+  }catch(e){}
+}
+function showGpsActivateAfter(ms){
+  if(_gpsActivateTimer)clearTimeout(_gpsActivateTimer);
+  _gpsActivateTimer=setTimeout(function(){
+    if(gpsState!=='ok'){
+      try{
+        var btn=document.getElementById('gps-activate');
+        if(btn)btn.style.display='block';
+      }catch(e){}
+    }
+  },ms||6000);
+}
+
+/* --- Retry mechanism: every 5s (EXACT original) --- */
+setInterval(function(){
+  if(gpsState!=='err' && (!gpsPos || Date.now()-gpsPos.t>15000) && Date.now()-gpsT>12000){
+    startGPS();
+  }
+},5000);
+
+/* --- Heartbeat every 4s (EXACT original) --- */
+setInterval(function(){
+  if(gpsState==='ok' && navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      function(p){
+        if(gpsPos && p.coords.accuracy<100){
+          gpsPos.t=Date.now();
+          gpsPos.acc=p.coords.accuracy;
+        }
+      },
+      function(){},
+      {maximumAge:3000, timeout:8000}
+    );
+  }
+},4000);
+
+/* --- Restart on visibility change (EXACT original) --- */
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden && gpsState!=='err'){
+    startGPS();
+  }
+});
+
+/* --- Search --- */
+var searchResults=[];
+function searchDestination(){
+  var q=document.getElementById('dest-input').value.trim();
+  if(!q)return;
+  var coordMatch=q.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if(coordMatch){
+    startRouteTo(+coordMatch[2],+coordMatch[1],'Coordinates '+q);
+    return;
+  }
+  var resultsEl=document.getElementById('search-results');
+  resultsEl.innerHTML='<div style="padding:12px;color:#8a93a1;text-align:center;font-size:13px">Searching...</div>';
+
+  var xhr=new XMLHttpRequest();
+  var url='https://nominatim.openstreetmap.org/search?format=json&limit=8&accept-language=en&q='+encodeURIComponent(q);
+  if(gpsPos)url+='&viewbox='+(gpsPos.lon-0.5)+','+(gpsPos.lat+0.5)+','+(gpsPos.lon+0.5)+','+(gpsPos.lat-0.5);
+
+  xhr.onreadystatechange=function(){
+    if(xhr.readyState!==4)return;
+    if(xhr.status!==200){
+      resultsEl.innerHTML='<div style="padding:12px;color:#ff6b5e;text-align:center;font-size:13px">Search error (need internet)</div>';
+      return;
+    }
+    try{
+      var data=JSON.parse(xhr.responseText);
+      if(!data.length){
+        resultsEl.innerHTML='<div style="padding:12px;color:#ff6b5e;text-align:center;font-size:13px">No results. Try a more specific address.</div>';
+        return;
+      }
+      searchResults=data;
+      var html='';
+      for(var i=0;i<data.length;i++){
+        var r=data[i];
+        var name=r.display_name.split(',')[0];
+        html+='<button class="result-item" data-idx="'+i+'"><div class="rn">'+escapeHtml(name)+'</div><div class="ra">'+escapeHtml(r.display_name)+'</div></button>';
+      }
+      resultsEl.innerHTML=html;
+      var btns=resultsEl.querySelectorAll('.result-item');
+      for(var j=0;j<btns.length;j++){
+        btns[j].onclick=function(){
+          var r=searchResults[+this.dataset.idx];
+          startRouteTo(+r.lon,+r.lat,r.display_name.split(',')[0]);
+        };
+      }
+    }catch(e){
+      resultsEl.innerHTML='<div style="padding:12px;color:#ff6b5e;text-align:center;font-size:13px">Search error</div>';
+    }
+  };
+  xhr.open('GET',url,true);
+  xhr.send();
+}
+
+/* --- Route --- */
+function startRouteTo(lon,lat,name){
+  if(!gpsPos){alert('Current position unknown. Enable GPS first.');return}
+  closeModal('search-modal');
+  destName=name;
+  showNavBanner('Calculating route...','To: '+name);
+
+  var xhr=new XMLHttpRequest();
+  var url='https://router.project-osrm.org/route/v1/driving/'+gpsPos.lon+','+gpsPos.lat+';'+lon+','+lat+'?overview=full&geometries=geojson&steps=true';
+  xhr.onreadystatechange=function(){
+    if(xhr.readyState!==4)return;
+    if(xhr.status!==200){
+      showNavBanner('Route error','Check internet');
+      return;
+    }
+    try{
+      var data=JSON.parse(xhr.responseText);
+      if(!data.routes||!data.routes.length){showNavBanner('No route found','Try another destination');return}
+      var route=data.routes[0];
+      currentRoute={type:'Feature',properties:{},geometry:route.geometry};
+      navActive=true;
+      drawRoute(currentRoute);
+      addDestMarker(lon,lat);
+      var coords=route.geometry.coordinates;
+      var minLon=coords[0][0],maxLon=coords[0][0],minLat=coords[0][1],maxLat=coords[0][1];
+      for(var k=0;k<coords.length;k++){
+        var c=coords[k];
+        if(c[0]<minLon)minLon=c[0];
+        if(c[0]>maxLon)maxLon=c[0];
+        if(c[1]<minLat)minLat=c[1];
+        if(c[1]>maxLat)maxLat=c[1];
+      }
+      if(map){map.fitBounds([[minLon,minLat],[maxLon,maxLat]],{padding:80,pitch:60,duration:1200})}
+      isFollowing=true;
+      updateNavInfo();
+      if(voiceEnabled)speak('Route started to '+name);
+    }catch(e){
+      showNavBanner('Route error','Check internet');
+    }
+  };
+  xhr.open('GET',url,true);
+  xhr.send();
+}
+
+function drawRoute(geo){
+  if(!map)return;
+  if(map.getSource('active-route')){
+    map.getSource('active-route').setData(geo);
+    return;
+  }
+  map.addSource('active-route',{type:'geojson',data:geo});
+  map.addLayer({id:'route-casing',type:'line',source:'active-route',
+    layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#0a3d91','line-width':14}});
+  map.addLayer({id:'route-fill',type:'line',source:'active-route',
+    layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#1e7bff','line-width':8}});
+}
+
+function addDestMarker(lon,lat){
+  if(destMarker){try{destMarker.remove()}catch(e){}}
+  var el=document.createElement('div');
+  el.style.cssText='width:34px;height:34px;background:#ff3b30;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 14px #ff3b30';
+  destMarker=new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(map);
+}
+
+function showNavBanner(title,sub){
+  var b=document.getElementById('nav-banner');
+  b.classList.add('show');
+  document.getElementById('nb-title').textContent=title;
+  document.getElementById('nb-sub').textContent=sub;
+}
+function hideNavBanner(){document.getElementById('nav-banner').classList.remove('show')}
+function stopNavigation(){
+  navActive=false;currentRoute=null;destName='';
+  if(map){
+    try{if(map.getLayer('route-casing'))map.removeLayer('route-casing')}catch(e){}
+    try{if(map.getLayer('route-fill'))map.removeLayer('route-fill')}catch(e){}
+    try{if(map.getSource('active-route'))map.removeSource('active-route')}catch(e){}
+  }
+  if(destMarker){try{destMarker.remove()}catch(e){}destMarker=null}
+  hideNavBanner();
+}
+function updateNavInfo(){
+  if(!currentRoute||!gpsPos)return;
+  var rem=remainingDistance(gpsPos.lon,gpsPos.lat,currentRoute.geometry.coordinates);
+  var km=(rem/1000).toFixed(1);
+  var etaMin=Math.max(1,Math.round(rem/1000*1.6));
+  showNavBanner('To: '+destName,km+' km · ~'+etaMin+' min');
+  if(voiceEnabled && rem<lastSpokenDist-400){lastSpokenDist=rem;speak(Math.round(rem/100)*100+' meters to destination')}
+  if(rem<40){speak('You have arrived');alert('You have arrived: '+destName);stopNavigation()}
+}
+function remainingDistance(lon,lat,coords){
+  var best={i:0,t:0,d:Infinity};
+  for(var i=0;i<coords.length-1;i++){
+    var a=coords[i],b=coords[i+1];
+    var d=projectOnSegment(lon,lat,a[0],a[1],b[0],b[1]);
+    if(d.d<best.d)best={i:i,t:d.t,d:d.d};
+  }
+  var a=coords[best.i],b=coords[best.i+1];
+  var px=a[0]+(b[0]-a[0])*best.t,py=a[1]+(b[1]-a[1])*best.t;
+  var total=haversine(px,py,b[0],b[1]);
+  for(var j=best.i+1;j<coords.length-1;j++){
+    total+=haversine(coords[j][0],coords[j][1],coords[j+1][0],coords[j+1][1]);
+  }
+  return total;
+}
+function haversine(lon1,lat1,lon2,lat2){
+  var R=6371000,r=Math.PI/180;
+  var dl=(lat2-lat1)*r,dn=(lon2-lon1)*r;
+  var a=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dn/2)*Math.sin(dn/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function projectOnSegment(px,py,ax,ay,bx,by){
+  var kx=111320*Math.cos(py*Math.PI/180),ky=110540;
+  var pX=(px-ax)*kx,pY=(py-ay)*ky;
+  var dX=(bx-ax)*kx,dY=(by-ay)*ky;
+  var L=dX*dX+dY*dY;
+  var t=L?Math.max(0,Math.min(1,(pX*dX+pY*dY)/L)):0;
+  var cx=dX*t,cy=dY*t;
+  return {t:t,d:Math.hypot(pX-cx,pY-cy)};
+}
+function toggleVoice(){
+  voiceEnabled=!voiceEnabled;
+  document.getElementById('voice-btn').style.background=voiceEnabled?'#34c75955':'';
+  if(voiceEnabled)speak('Voice guidance on');
+  else if(window.speechSynthesis)speechSynthesis.cancel();
+}
+function speak(text){
+  if(!voiceEnabled||!window.speechSynthesis)return;
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* --- EXACT V52 boot: initMap FIRST, then startGPS --- */
+window.onload=function(){
+  initMap();
+  startGPS();
+  showGpsActivateAfter(6000);
+};
+
+document.getElementById('dest-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter')searchDestination();
+});
 </script>
+<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
 </body>
 </html>
