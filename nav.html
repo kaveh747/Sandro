@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0}
  #street{left:calc(var(--sl) + var(--u)*14);top:calc(var(--st) + var(--u)*176);width:calc(30vw - var(--sl) - var(--u)*26);background:none;border:0;border-top:1px solid #1d2735;border-radius:0;padding:calc(var(--u)*10) 0 0;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 </style></head><body>
-<div id="gl"></div><div id="left"></div><div id="lfade"></div>
+<div id="gl"></div><canvas id="map2d" style="position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1"></canvas><div id="left"></div><div id="lfade"></div>
 <svg class="car" viewBox="-30 -46 60 92"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3cad4"/></linearGradient></defs>
  <ellipse cx="0" cy="6" rx="26" ry="42" fill="#000" opacity=".3"/>
  <g fill="#0a0d12"><rect x="-21" y="-26" width="5" height="14" rx="2"/><rect x="16" y="-26" width="5" height="14" rx="2"/><rect x="-21" y="12" width="5" height="14" rx="2"/><rect x="16" y="12" width="5" height="14" rx="2"/></g>
@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;background:none;border:0}
  <div style="display:flex;gap:6px;margin-top:6px"><button class="sbtn" id="o6" style="background:#222a35">Cancel download</button><button class="sbtn" id="o7" style="background:#c0392b">Delete offline maps</button><button class="sbtn" id="o8" style="background:#222a35">Activate</button></div>
  <div id="offst" style="font-size:12px;margin-top:8px;color:#aab4c2"></div><div id="offsw" style="font-size:12px;margin-top:4px;color:#8a93a1"></div><div id="offsz" style="font-size:11px;margin-top:4px;color:#8a93a1"></div></div>
 <div id="msg">Starting…</div>
-<div id="attr">nav v5 &middot; &copy; OpenFreeMap &copy; OpenMapTiles &middot; Data &copy; OpenStreetMap</div>
+<div id="attr">nav v6 &middot; &copy; OpenFreeMap &copy; OpenMapTiles &middot; Data &copy; OpenStreetMap</div>
 
 <script>
 const $=s=>document.querySelector(s),now=()=>Date.now();
@@ -114,21 +114,22 @@ window.nativeLoc=c=>{gpsState='ok';gpsErr='';pos={lat:c.lat,lon:c.lon,acc:c.acc,
 setInterval(()=>{if(gpsState!=='err'&&(!pos||now()-pos.t>15000)&&now()-gpsT>12000)startGPS()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gpsState!=='err')startGPS()});
 // ---------- map ----------
-function loadGL(){setTimeout(()=>{if(!glOK)msg('Map could not load (internet blocked or offline).')},20000);
+function loadGL(){setTimeout(()=>{if(!glOK){glFail()}},20000);
  const u=['https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js','https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js'];
- (function nx(i){if(i>=u.length){msg('Map library could not load (internet blocked or offline).');return}const s=document.createElement('script');s.src=u[i];s.onload=initGL;s.onerror=()=>nx(i+1);document.head.appendChild(s)})(0)}
+ (function nx(i){if(i>=u.length){glFail();return}const s=document.createElement('script');s.src=u[i];s.onload=initGL;s.onerror=()=>nx(i+1);document.head.appendChild(s)})(0)}
+function glFail(){try{const c=document.getElementById('map2d');if(c)c.style.display='block';const m=document.getElementById('msg');if(m)m.textContent='Map tiles unavailable \u2013 offline mode'}catch(e){}}
 async function initGL(){try{
  const st=await (await fetch('https://tiles.openfreemap.org/styles/liberty')).json();
  VS=Object.keys(st.sources).find(k=>st.sources[k].type==='vector');
- const EN=['coalesce',['get','name:en'],['get','int_name'],['get','name:latin'],['get','name_en'],['get','name']];
- for(const l of st.layers){if(l.layout&&l.layout['text-field']&&!/shield|ref|housenumber/.test(l.id))l.layout['text-field']=EN}
+ const EN=['coalesce',['get','name:en'],['get','name:latin'],['get','int_name'],['get','name']];
+ for(const l of st.layers){if(l.layout&&l.layout['text-field'])l.layout['text-field']=EN}
  const cosL=Math.cos((pos?pos.lat:35.7)*Math.PI/180),wm=id=>/motorway|trunk/.test(id)?16:/primary/.test(id)?14:/secondary/.test(id)?12:/tertiary/.test(id)?10:/service|track/.test(id)?5:/path|pedestrian|footway|steps/.test(id)?2.5:8;
  for(const l of st.layers){if(l['source-layer']==='transportation'&&l.type==='line'&&/^(road|bridge|tunnel)_/.test(l.id)&&!/rail|transit|ferry|aeroway/.test(l.id)){
   const a=wm(l.id)*(/casing/.test(l.id)?1.3:1)/(78272*cosL);l.paint=l.paint||{};l.paint['line-width']=['interpolate',['exponential',2],['zoom'],0,a,22,a*4194304];delete l.paint['line-gap-width']}}
  const _src=[...document.scripts].map(x=>x.src).find(x=>/maplibre/.test(x))||'',_rtl=/unpkg/.test(_src)?'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js':'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js';
  try{const pr=maplibregl.setRTLTextPlugin(_rtl,true);if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
- gl=new maplibregl.Map({container:'gl',style:st,center:[0,0],zoom:ZG,pitch:60,interactive:false,attributionControl:false,fadeDuration:0});
- gl.on('load',()=>{const E={type:'FeatureCollection',features:[]},R={'line-join':'round','line-cap':'round'};
+ gl=new maplibregl.Map({container:'gl',style:st,center:[0,0],zoom:ZG,pitch:65,interactive:false,attributionControl:false,fadeDuration:0});
+ gl.on('load',()=>{glOK=true;const E={type:'FeatureCollection',features:[]},R={'line-join':'round','line-cap':'round'};
   gl.addSource('route',{type:'geojson',data:E});gl.addSource('dest',{type:'geojson',data:E});
   gl.addLayer({id:'route-c',type:'line',source:'route',layout:R,paint:{'line-color':'#0a3d91','line-width':16}});
   gl.addLayer({id:'route',type:'line',source:'route',layout:R,paint:{'line-color':'#1e7bff','line-width':10}});
@@ -136,7 +137,7 @@ async function initGL(){try{
   gl.addLayer({id:'dest',type:'circle',source:'dest',paint:{'circle-radius':8,'circle-color':'#ff3b30','circle-stroke-width':3,'circle-stroke-color':'#fff'}});
   roadL=gl.getStyle().layers.filter(l=>l['source-layer']==='transportation'&&l.type==='line'&&/^(road|bridge|tunnel)_/.test(l.id)&&!/casing|rail|transit|ferry|aeroway|path|pedestrian/.test(l.id)).map(l=>l.id);
   glOK=true;if(pos)msg('')});
- }catch(e){msg('Map style could not load (internet blocked or offline).')}}
+ }catch(e){glFail();msg('Map style could not load (internet blocked or offline).')}}
 function doSnap(){snapAt=now();snapT=null;if(!glOK||!pos||!dpos||pos.acc>50)return;
  const p=gl.project([dpos.lon,dpos.lat]),r=32;let fs=[];
  try{fs=gl.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],roadL.length?{layers:roadL}:undefined)}catch(e){return}
@@ -162,7 +163,7 @@ function frame(){const on=pos&&now()-pos.t<30000;$('#gl').style.opacity=on&&glOK
  let th=heading;if(snapT&&heading!=null&&gspeed!=null&&gspeed>5){const a=snapT.brg,b=(a+180)%360,dd=x=>Math.abs(((x-heading)%360+540)%360-180);th=dd(a)<dd(b)?a:b}
  if(th!=null)dh=dh==null?th:dh+((((th-dh)%360)+540)%360-180)*.12;
  if(routeShown!==route){routeShown=route;gl.getSource('route').setData({type:'FeatureCollection',features:route?[{type:'Feature',geometry:{type:'LineString',coordinates:route.map(p=>[p.lon,p.lat])}}]:[]})}
- gl.jumpTo({center:[dpos.lon,dpos.lat],bearing:dh==null?0:dh,pitch:60,zoom:ZG,padding:{top:Math.round(innerHeight*.24),bottom:0,left:innerWidth>innerHeight?Math.round(innerWidth*.30):0,right:0}})}
+ gl.jumpTo({center:[dpos.lon,dpos.lat],bearing:dh==null?0:dh,pitch:65,zoom:ZG,padding:{top:Math.round(innerHeight*.24),bottom:0,left:innerWidth>innerHeight?Math.round(innerWidth*.30):0,right:0}})}
 let fr=0;(function lp(){if(fr++&1)frame();requestAnimationFrame(lp)})();
 // ---------- UI ----------
 function ui(){const ok=pos&&now()-pos.t<20000&&gpsState==='ok';
